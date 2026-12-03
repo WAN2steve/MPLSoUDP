@@ -1,6 +1,6 @@
 set system host-name PE1
-set system root-authentication plain-text-password-value Letmein
-set system processes nlsd enable
+set system root-authentication plain-text-password-value letmein
+set interfaces et-0/0/0 unit 0 family inet filter input MPLSOUDP-DECAP
 set interfaces et-0/0/0 unit 0 family inet address 10.0.12.1/30
 set interfaces et-0/0/0 unit 0 family iso
 set interfaces et-0/0/0 unit 0 family mpls
@@ -47,6 +47,11 @@ set interfaces et-0/0/11:1 unit 0 family inet6
 set interfaces lo0 unit 0 family inet address 1.1.1.1/32
 set interfaces lo0 unit 0 family iso address 49.0001.0101.0101.0101.00
 set interfaces lo0 unit 1 family inet address 11.11.11.11/32
+set firewall family inet filter MPLSOUDP-DECAP term UDP-6635 from protocol udp
+set firewall family inet filter MPLSOUDP-DECAP term UDP-6635 from destination-port 6635
+set firewall family inet filter MPLSOUDP-DECAP term UDP-6635 then count MPLSOUDP-DECAP
+set firewall family inet filter MPLSOUDP-DECAP term UDP-6635 then decapsulate mpls-in-udp
+set firewall family inet filter MPLSOUDP-DECAP term OTHER then accept
 set routing-instances VPN1 instance-type vrf
 set routing-instances VPN1 interface lo0.1
 set routing-instances VPN1 route-distinguisher 1:1
@@ -54,14 +59,13 @@ set routing-instances VPN1 vrf-target target:1:100
 set routing-instances VPN1 vrf-table-label
 set routing-options router-id 1.1.1.1
 set routing-options autonomous-system 1
+set routing-options dynamic-tunnels forwarding-rib inet.0
 set routing-options dynamic-tunnels UDP source-address 1.1.1.1
 set routing-options dynamic-tunnels UDP udp
 set routing-options dynamic-tunnels UDP destination-networks 3.3.3.3/32
 set protocols bgp group IBGP-MESH type internal
 set protocols bgp group IBGP-MESH local-address 1.1.1.1
-set protocols bgp group IBGP-MESH family inet unicast
 set protocols bgp group IBGP-MESH family inet-vpn unicast
-set protocols bgp group IBGP-MESH neighbor 2.2.2.2
 set protocols bgp group IBGP-MESH neighbor 3.3.3.3
 set protocols isis interface et-0/0/0.0 point-to-point
 set protocols isis interface lo0.0 passive
