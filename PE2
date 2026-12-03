@@ -1,5 +1,5 @@
 set system host-name PE2
-
+set system root-authentication plain-text-password-value letmein
 set interfaces et-0/0/0 unit 0 family inet filter input Decap_MPLSoUDP
 set interfaces et-0/0/0 unit 0 family inet address 10.0.34.2/30
 set interfaces et-0/0/0 unit 0 family inet6
